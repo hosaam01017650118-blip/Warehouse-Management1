@@ -1,0 +1,1181 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>نظام إدارة المخازن</title>
+
+    <style>
+        :root {
+            --bg: #0b1220;
+            --panel: rgba(255,255,255,.06);
+            --panel-2: rgba(255,255,255,.09);
+            --stroke: rgba(255,255,255,.12);
+            --text: rgba(255,255,255,.92);
+            --muted: rgba(255,255,255,.7);
+            --primary: #22c55e; /* green */
+            --primary-2: #16a34a;
+            --danger: #ef4444;
+            --warn: #f59e0b;
+            --info: #38bdf8;
+            --radius: 16px;
+            --shadow: 0 18px 50px rgba(0,0,0,.35);
+            --shadow2: 0 10px 25px rgba(0,0,0,.25);
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            font-family: Tahoma, Arial, sans-serif;
+            color: var(--text);
+            background: radial-gradient(1000px 450px at 20% 0%, rgba(34,197,94,.22), transparent 55%), radial-gradient(900px 400px at 90% 10%, rgba(56,189,248,.18), transparent 50%), linear-gradient(180deg, #060a13, var(--bg));
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Layout */
+        .app {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 280px;
+            padding: 18px 16px;
+            border-left: 1px solid var(--stroke);
+            background: rgba(0,0,0,.25);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            height: 100vh;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 12px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, rgba(34,197,94,.18), rgba(56,189,248,.12));
+            border: 1px solid var(--stroke);
+            box-shadow: var(--shadow2);
+            margin-bottom: 14px;
+        }
+
+        .logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--primary), #10b981);
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+            color: #05240f;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 16px;
+            line-height: 1.2;
+        }
+
+        .brand p {
+            margin: 0;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .nav {
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+            .nav button {
+                all: unset;
+                cursor: pointer;
+                padding: 12px 12px;
+                border-radius: 14px;
+                border: 1px solid transparent;
+                background: transparent;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                transition: .15s ease;
+                color: var(--text);
+            }
+
+                .nav button:hover {
+                    background: rgba(255,255,255,.06);
+                    border-color: var(--stroke);
+                }
+
+                .nav button.active {
+                    background: rgba(34,197,94,.14);
+                    border-color: rgba(34,197,94,.35);
+                }
+
+            .nav small {
+                color: var(--muted);
+                font-size: 12px;
+            }
+
+        .side-footer {
+            position: absolute;
+            bottom: 16px;
+            right: 16px;
+            left: 16px;
+            padding: 12px;
+            border-radius: 14px;
+            border: 1px solid var(--stroke);
+            background: rgba(255,255,255,.05);
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        /* Main */
+        main {
+            flex: 1;
+            padding: 22px 22px 40px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+            .topbar h2 {
+                margin: 0;
+                font-size: 18px;
+            }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: 1px solid var(--stroke);
+            background: rgba(255,255,255,.05);
+            color: var(--text);
+            padding: 10px 12px;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: .15s ease;
+        }
+
+            .btn:hover {
+                background: rgba(255,255,255,.09);
+            }
+
+            .btn.primary {
+                border-color: rgba(34,197,94,.35);
+                background: linear-gradient(135deg, rgba(34,197,94,.25), rgba(34,197,94,.12));
+            }
+
+            .btn.danger {
+                border-color: rgba(239,68,68,.35);
+                background: linear-gradient(135deg, rgba(239,68,68,.20), rgba(239,68,68,.10));
+            }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 14px;
+        }
+
+        .card {
+            grid-column: span 12;
+            border-radius: var(--radius);
+            border: 1px solid var(--stroke);
+            background: rgba(255,255,255,.05);
+            box-shadow: var(--shadow2);
+            padding: 14px;
+            overflow: hidden;
+        }
+
+        .kpis {
+            grid-column: span 12;
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 14px;
+        }
+
+        .kpi {
+            grid-column: span 3;
+            padding: 14px;
+            border-radius: var(--radius);
+            border: 1px solid var(--stroke);
+            background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+            box-shadow: var(--shadow2);
+        }
+
+            .kpi .label {
+                color: var(--muted);
+                font-size: 12px;
+                margin-bottom: 6px
+            }
+
+            .kpi .value {
+                font-size: 20px;
+                font-weight: 700
+            }
+
+            .kpi .hint {
+                color: var(--muted);
+                font-size: 12px;
+                margin-top: 6px
+            }
+
+        @media (max-width: 1100px) {
+            .sidebar {
+                width: 250px
+            }
+
+            .kpi {
+                grid-column: span 6
+            }
+        }
+
+        @media (max-width: 760px) {
+            body {
+                display: block
+            }
+
+            .app {
+                display: block
+            }
+
+            .sidebar {
+                position: relative;
+                height: auto;
+                width: auto;
+                border-left: none;
+                border-bottom: 1px solid var(--stroke);
+            }
+
+            main {
+                padding: 16px
+            }
+
+            .kpi {
+                grid-column: span 12
+            }
+        }
+
+        /* Forms */
+        .form {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 12px;
+            align-items: end;
+        }
+
+        .field {
+            grid-column: span 4;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+            .field.span-6 {
+                grid-column: span 6
+            }
+
+            .field.span-8 {
+                grid-column: span 8
+            }
+
+            .field.span-12 {
+                grid-column: span 12
+            }
+
+        label {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            border-radius: 14px;
+            border: 1px solid var(--stroke);
+            background: rgba(0,0,0,.25);
+            color: var(--text);
+            padding: 10px 12px;
+            outline: none;
+            transition: .15s ease;
+        }
+
+            input:focus, select:focus, textarea:focus {
+                border-color: rgba(56,189,248,.45);
+                box-shadow: 0 0 0 4px rgba(56,189,248,.12);
+            }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Tables */
+        .table-wrap {
+            overflow: auto;
+            border-radius: var(--radius);
+            border: 1px solid var(--stroke);
+            background: rgba(0,0,0,.18);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 10px 10px;
+            border-bottom: 1px solid rgba(255,255,255,.08);
+            text-align: center;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        th {
+            background: rgba(255,255,255,.05);
+            color: rgba(255,255,255,.85);
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+
+        tr:hover td {
+            background: rgba(255,255,255,.03);
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--stroke);
+            background: rgba(255,255,255,.05);
+            font-size: 12px;
+        }
+
+            .tag.out {
+                border-color: rgba(239,68,68,.35)
+            }
+
+            .tag.in {
+                border-color: rgba(34,197,94,.35)
+            }
+
+            .tag.scrap {
+                border-color: rgba(245,158,11,.35)
+            }
+
+            .tag.adj {
+                border-color: rgba(56,189,248,.35)
+            }
+
+        /* Pages */
+        .page {
+            display: none
+        }
+
+            .page.active {
+                display: block
+            }
+
+        /* Toast */
+        .toasts {
+            position: fixed;
+            left: 18px;
+            bottom: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 9999;
+        }
+
+        .toast {
+            width: min(380px, calc(100vw - 36px));
+            border-radius: 16px;
+            border: 1px solid var(--stroke);
+            background: rgba(0,0,0,.55);
+            backdrop-filter: blur(10px);
+            color: var(--text);
+            padding: 12px;
+            box-shadow: var(--shadow);
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            animation: pop .18s ease-out;
+        }
+
+        @keyframes pop {
+            from {
+                transform: translateY(8px);
+                opacity: .0
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1
+            }
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 99px;
+            margin-top: 4px;
+            background: var(--info);
+            flex: 0 0 auto;
+        }
+
+        .toast.success .dot {
+            background: var(--primary)
+        }
+
+        .toast.warn .dot {
+            background: var(--warn)
+        }
+
+        .toast.error .dot {
+            background: var(--danger)
+        }
+
+        .toast h4 {
+            margin: 0;
+            font-size: 13px
+        }
+
+        .toast p {
+            margin: 4px 0 0;
+            font-size: 12px;
+            color: var(--muted)
+        }
+
+        .toast .x {
+            margin-right: auto;
+            cursor: pointer;
+            opacity: .75;
+            padding: 2px 6px;
+            border-radius: 10px;
+            border: 1px solid transparent;
+        }
+
+            .toast .x:hover {
+                opacity: 1;
+                border-color: var(--stroke);
+                background: rgba(255,255,255,.06);
+            }
+
+        .muted {
+            color: var(--muted)
+        }
+
+        .split {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .pill {
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--stroke);
+            background: rgba(255,255,255,.05);
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .danger-text {
+            color: #fecaca
+        }
+
+        .success-text {
+            color: #bbf7d0
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="logo">W</div>
+                <div>
+                    <h1>نظام إدارة المخازن</h1>
+                    <p>واجهة حديثة + حفظ محلي</p>
+                </div>
+            </div>
+
+            <nav class="nav" id="nav">
+                <button class="active" data-page="dashboard">
+                    <span>لوحة التحكم</span><small>ملخص سريع</small>
+                </button>
+                <button data-page="items">
+                    <span>الأصناف</span><small>إضافة/تعديل</small>
+                </button>
+                <button data-page="movement">
+                    <span>الحركات</span><small>خروج/رجوع/توالف</small>
+                </button>
+                <button data-page="report">
+                    <span>التقارير</span><small>بحث وفلترة</small>
+                </button>
+            </nav>
+
+            <div class="side-footer">
+                نصيحة: استخدم “مرجع” مثل رقم الطلب أو الفاتورة لتتبع الحركة بسهولة.
+            </div>
+        </aside>
+
+        <main>
+            <div class="topbar">
+                <div>
+                    <h2 id="pageTitle">لوحة التحكم</h2>
+                    <div class="muted" id="pageSub">ملخص حركة المخزن ومؤشرات سريعة</div>
+                </div>
+                <div class="actions">
+                    <button class="btn primary" id="btnSeed">بيانات تجريبية</button>
+                    <button class="btn" id="btnExport">تصدير JSON</button>
+                    <button class="btn danger" id="btnReset">مسح البيانات</button>
+                </div>
+            </div>
+
+            <!-- Dashboard -->
+            <section class="page active" id="dashboard">
+                <div class="kpis">
+                    <div class="kpi">
+                        <div class="label">عدد الأصناف</div>
+                        <div class="value" id="kpiItems">0</div>
+                        <div class="hint">إجمالي الأصناف المسجلة</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="label">إجمالي الكمية</div>
+                        <div class="value" id="kpiQty">0</div>
+                        <div class="hint">مجموع الكميات المتاحة</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="label">عدد الحركات</div>
+                        <div class="value" id="kpiTx">0</div>
+                        <div class="hint">خروج/رجوع/توالف/تسوية</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="label">منخفضة المخزون</div>
+                        <div class="value" id="kpiLow">0</div>
+                        <div class="hint">أقل من حد إعادة الطلب</div>
+                    </div>
+                </div>
+
+                <div class="grid" style="margin-top:14px">
+                    <div class="card" style="grid-column: span 7">
+                        <div class="split">
+                            <div>
+                                <h3 style="margin:0 0 4px">آخر الحركات</h3>
+                                <div class="muted">آخر 8 حركات مسجلة</div>
+                            </div>
+                            <span class="pill" id="nowTime"></span>
+                        </div>
+                        <div class="table-wrap" style="margin-top:12px">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>التاريخ</th>
+                                        <th>الصنف</th>
+                                        <th>الكود</th>
+                                        <th>النوع</th>
+                                        <th>الكمية</th>
+                                        <th>المرجع</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="lastTxBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card" style="grid-column: span 5">
+                        <h3 style="margin:0 0 6px">تنبيهات المخزون</h3>
+                        <div class="muted">أصناف تحتاج متابعة</div>
+                        <div id="lowStockBox" style="margin-top:12px; display:flex; flex-direction:column; gap:10px"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Items -->
+            <section class="page" id="items">
+                <div class="card">
+                    <div class="row">
+                        <div>
+                            <h3 style="margin:0 0 4px">إدارة الأصناف</h3>
+                            <div class="muted">إضافة صنف جديد أو تعديل بيانات صنف موجود</div>
+                        </div>
+                        <div class="pill">توليد كود: SKU-YYYY-####</div>
+                    </div>
+
+                    <form class="form" id="itemForm" style="margin-top:12px">
+                        <div class="field span-4">
+                            <label>اسم الصنف</label>
+                            <input id="itemName" type="text" placeholder="مثال: كابل USB" required />
+                        </div>
+
+                        <div class="field span-4">
+                            <label>الكمية الابتدائية</label>
+                            <input id="itemQty" type="number" min="0" step="1" placeholder="0" required />
+                        </div>
+
+                        <div class="field span-4">
+                            <label>حد إعادة الطلب (اختياري)</label>
+                            <input id="itemReorder" type="number" min="0" step="1" placeholder="مثال: 5" />
+                        </div>
+
+                        <div class="field span-12">
+                            <label>وصف/محتويات الصنف</label>
+                            <textarea id="itemDesc" placeholder="تفاصيل الصنف..."></textarea>
+                        </div>
+
+                        <div class="field span-12">
+                            <div class="row">
+                                <div class="muted" id="editHint">لن يتم إنشاء كود إلا عند الحفظ.</div>
+                                <div style="display:flex; gap:10px; flex-wrap:wrap">
+                                    <button type="submit" class="btn primary">حفظ الصنف</button>
+                                    <button type="button" class="btn" id="btnClearForm">تفريغ</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card" style="margin-top:14px">
+                    <div class="row">
+                        <div>
+                            <h3 style="margin:0 0 4px">قائمة الأصناف</h3>
+                            <div class="muted">اضغط “تعديل” لتعديل صنف</div>
+                        </div>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap">
+                            <input id="itemsSearch" type="text" placeholder="بحث بالاسم أو الكود..." style="width: 280px" />
+                        </div>
+                    </div>
+
+                    <div class="table-wrap" style="margin-top:12px">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>الكود</th>
+                                    <th>اسم الصنف</th>
+                                    <th>الكمية</th>
+                                    <th>حد إعادة الطلب</th>
+                                    <th>الحالة</th>
+                                    <th>إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="itemsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Movement -->
+            <section class="page" id="movement">
+                <div class="card">
+                    <div class="row">
+                        <div>
+                            <h3 style="margin:0 0 4px">تسجيل حركة مخزنية</h3>
+                            <div class="muted">خروج / رجوع / توالف / تسوية</div>
+                        </div>
+                        <div class="pill">تحقق تلقائي من الكمية</div>
+                    </div>
+
+                    <form class="form" id="txForm" style="margin-top:12px">
+                        <div class="field span-4">
+                            <label>الصنف</label>
+                            <select id="txItem" required></select>
+                        </div>
+
+                        <div class="field span-4">
+                            <label>نوع الحركة</label>
+                            <select id="txType" required>
+                                <option value="OUT">خروج</option>
+                                <option value="IN">رجوع</option>
+                                <option value="SCRAP">توالف</option>
+                                <option value="ADJ">تسوية (+)</option>
+                            </select>
+                        </div>
+
+                        <div class="field span-4">
+                            <label>الكمية</label>
+                            <input id="txQty" type="number" min="1" step="1" placeholder="1" required />
+                        </div>
+
+                        <div class="field span-6">
+                            <label>مرجع (اختياري)</label>
+                            <input id="txRef" type="text" placeholder="مثال: INV-1023" />
+                        </div>
+
+                        <div class="field span-6">
+                            <label>منفّذ الحركة (اختياري)</label>
+                            <input id="txBy" type="text" placeholder="الاسم/المستخدم" />
+                        </div>
+
+                        <div class="field span-12">
+                            <label>ملاحظة (اختياري)</label>
+                            <input id="txNote" type="text" placeholder="تفاصيل إضافية..." />
+                        </div>
+
+                        <div class="field span-12">
+                            <div class="row">
+                                <div class="muted" id="txInfo">—</div>
+                                <button class="btn primary" type="submit">تسجيل الحركة</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Report -->
+            <section class="page" id="report">
+                <div class="card">
+                    <div class="row">
+                        <div>
+                            <h3 style="margin:0 0 4px">تقارير الحركات</h3>
+                            <div class="muted">بحث + فلترة حسب النوع والكود</div>
+                        </div>
+                        <div class="row" style="gap:10px">
+                            <input id="repSearch" type="text" placeholder="بحث: اسم/كود/مرجع/ملاحظة..." style="width: 280px" />
+                            <select id="repType" style="width: 200px">
+                                <option value="">كل الأنواع</option>
+                                <option value="OUT">خروج</option>
+                                <option value="IN">رجوع</option>
+                                <option value="SCRAP">توالف</option>
+                                <option value="ADJ">تسوية</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap" style="margin-top:12px">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>التاريخ</th>
+                                    <th>الصنف</th>
+                                    <th>الكود</th>
+                                    <th>النوع</th>
+                                    <th>الكمية</th>
+                                    <th>المرجع</th>
+                                    <th>ملاحظة</th>
+                                    <th>منفّذ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="repBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <div class="toasts" id="toasts"></div>
+    </div>
+
+    <script>
+        /* =========================================================
+        State + Storage
+        ========================================================= */
+        const STORAGE_KEY = "warehouse_app_v1";
+
+        let state = loadState() ?? {
+        meta: { seq: 1, txSeq: 1 },
+        items: [],
+        transactions: []
+        };
+
+        function loadState(){
+        try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+        }catch(_){ return null; }
+        }
+        function saveState(){
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        /* =========================================================
+        Helpers
+        ========================================================= */
+        function nowISO(){
+        return new Date().toISOString();
+        }
+        function fmtDate(iso){
+        const d = new Date(iso);
+        return d.toLocaleString("ar-EG");
+        }
+        function toast(type, title, msg){
+        const box = document.getElementById("toasts");
+        const el = document.createElement("div");
+        el.className = `toast ${type}`;
+        el.innerHTML =
+        `<div class="dot"></div>
+        <div style="flex:1">
+        <h4>${title}</h4>
+        <p>${msg || ""}</p>
+        </div>
+        <div class="x" title="إغلاق">✕</div>`;
+        box.appendChild(el);
+
+        const remove = () => { if(el.parentNode) box.removeChild(el); };
+        el.querySelector(".x").addEventListener("click", remove);
+        setTimeout(remove, 5000);
+        }
+
+        /* =========================================================
+        UI binding + rendering
+        ========================================================= */
+        const nav = document.getElementById("nav");
+        const pages = document.querySelectorAll(".page");
+        nav.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-page]");
+        if(!btn) return;
+        nav.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        pages.forEach(p => p.classList.remove("active"));
+        document.getElementById(btn.dataset.page).classList.add("active");
+        document.getElementById("pageTitle").textContent = btn.querySelector("span").textContent;
+        });
+
+        /* =========================================================
+        Utility functions
+        ========================================================= */
+        function genSKU(){
+        const y = new Date().getFullYear();
+        const seq = String(state.meta.seq).padStart(4, "0");
+        return `SKU-${y}-${seq}`;
+        }
+
+        function findItem(id){ return state.items.find(i => i.id === id); }
+
+        function updateKPIs(){
+        document.getElementById("kpiItems").textContent = state.items.length;
+        document.getElementById("kpiQty").textContent = state.items.reduce((s,i)=> s + Number(i.qty||0), 0);
+        document.getElementById("kpiTx").textContent = state.transactions.length;
+        const low = state.items.filter(i => i.reorder !== null && i.reorder !== undefined && i.reorder !== "" && Number(i.reorder) > 0 && Number(i.qty) < Number(i.reorder)).length;
+        document.getElementById("kpiLow").textContent = low;
+
+        const box = document.getElementById("lowStockBox");
+        box.innerHTML = "";
+        state.items.filter(i => i.reorder !== null && i.reorder !== undefined && i.reorder !== "" && Number(i.reorder) > 0 && Number(i.qty) < Number(i.reorder))
+        .forEach(i => {
+        const el = document.createElement("div");
+        el.className = "tag out";
+        el.textContent = `${i.code} — ${i.name} (${i.qty}) < إعادة ${i.reorder}`;
+        box.appendChild(el);
+        });
+        }
+
+        function renderItems(filter = ""){
+        const body = document.getElementById("itemsBody");
+        const sel = document.getElementById("txItem");
+        body.innerHTML = "";
+        sel.innerHTML = `<option value="">--- اختر صنف ---</option>`;
+
+        const q = filter.trim().toLowerCase();
+        state.items.forEach(i => {
+        if(q){
+        const iname = `${i.name} ${i.code}`.toLowerCase();
+        if(!iname.includes(q)) return;
+        }
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+        <td>${i.code}</td>
+        <td style="text-align:left">${i.name}</td>
+        <td>${i.qty}</td>
+        <td>${i.reorder ?? ""}</td>
+        <td>${(i.reorder!==undefined && i.reorder!==null && Number(i.qty) < Number(i.reorder)) ? '<span class="danger-text">منخفض</span>' : '<span class="success-text">جيد</span>'}</td>
+        <td>
+        <button class="btn" data-act="edit" data-id="${i.id}">تعديل</button>
+        <button class="btn danger" data-act="del" data-id="${i.id}">حذف</button>
+        </td>`;
+        body.appendChild(tr);
+
+        const opt = document.createElement("option");
+        opt.value = i.id;
+        opt.textContent = `${i.name} — ${i.code} (${i.qty})`;
+        sel.appendChild(opt);
+        });
+        }
+
+        function renderTransactions(filterText = "", filterType = ""){
+        const rep = document.getElementById("repBody");
+        rep.innerHTML = "";
+        const txs = state.transactions.slice().reverse();
+        txs.forEach(t => {
+        if(filterType && t.type !== filterType) return;
+        const ft = filterText.trim().toLowerCase();
+        if(ft){
+        const hay = `${t.itemName} ${t.code} ${t.ref ?? ""} ${t.note ?? ""}`.toLowerCase();
+        if(!hay.includes(ft)) return;
+        }
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+        <td>${fmtDate(t.date)}</td>
+        <td style="text-align:left">${t.itemName}</td>
+        <td>${t.code}</td>
+        <td><span class="tag ${t.type.toLowerCase()}">${t.type}</span></td>
+        <td>${t.qty}</td>
+        <td>${t.ref ?? ""}</td>
+        <td>${t.note ?? ""}</td>
+        <td>${t.by ?? ""}</td>`;
+        rep.appendChild(tr);
+        });
+
+        const lastTxBody = document.getElementById("lastTxBody");
+        lastTxBody.innerHTML = "";
+        state.transactions.slice().reverse().slice(0,8).forEach(t => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+        <td>${fmtDate(t.date)}</td>
+        <td style="text-align:left">${t.itemName}</td>
+        <td>${t.code}</td>
+        <td>${t.type}</td>
+        <td>${t.qty}</td>
+        <td>${t.ref ?? ""}</td>`;
+        lastTxBody.appendChild(tr);
+        });
+        }
+
+        function persistAndRender(){
+        saveState();
+        updateKPIs();
+        renderItems(document.getElementById("itemsSearch").value || "");
+        renderTransactions(document.getElementById("repSearch").value || "", document.getElementById("repType").value || "");
+        }
+
+        /* =========================================================
+        Item form handling
+        ========================================================= */
+        let editingItemId = null;
+        const itemForm = document.getElementById("itemForm");
+        itemForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("itemName").value.trim();
+        const qty = Number(document.getElementById("itemQty").value || 0);
+        const reorderRaw = document.getElementById("itemReorder").value;
+        const reorder = reorderRaw === "" ? null : Number(reorderRaw);
+        const desc = document.getElementById("itemDesc").value.trim();
+
+        if(editingItemId){
+        const item = findItem(editingItemId);
+        if(!item) { toast("error","خطأ","الصنف غير موجود."); return; }
+        item.name = name;
+        item.qty = qty;
+        item.reorder = reorder;
+        item.desc = desc;
+        toast("success","تم","تم تحديث بيانات الصنف.");
+        editingItemId = null;
+        }else{
+        const code = genSKU();
+        const id = `I${Date.now()}`;
+        state.items.push({ id, code, name, qty, reorder, desc });
+        state.meta.seq++;
+        toast("success","تم","تم إضافة الصنف.");
+        }
+
+        itemForm.reset();
+        document.getElementById("editHint").textContent = "لن يتم إنشاء كود إلا عند الحفظ.";
+        persistAndRender();
+        });
+
+        document.getElementById("btnClearForm").addEventListener("click", () => {
+        editingItemId = null;
+        itemForm.reset();
+        document.getElementById("editHint").textContent = "لن يتم إنشاء كود إلا عند الحفظ.";
+        });
+
+        /* items table actions (edit/delete) */
+        document.getElementById("itemsBody").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-act]");
+        if(!btn) return;
+        const id = btn.dataset.id;
+        const act = btn.dataset.act;
+        if(act === "edit"){
+        const it = findItem(id);
+        if(!it) return;
+        editingItemId = id;
+        document.getElementById("itemName").value = it.name;
+        document.getElementById("itemQty").value = it.qty;
+        document.getElementById("itemReorder").value = it.reorder ?? "";
+        document.getElementById("itemDesc").value = it.desc ?? "";
+        document.getElementById("editHint").textContent = `تعديل: ${it.code}`;
+        // switch to items page
+        nav.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+        const btnNav = Array.from(nav.querySelectorAll("button")).find(b => b.dataset.page === "items");
+        btnNav.classList.add("active");
+        pages.forEach(p => p.classList.remove("active"));
+        document.getElementById("items").classList.add("active");
+        }else if(act === "del"){
+        if(!confirm("هل أنت متأكد من حذف هذا الصنف؟")) return;
+        state.items = state.items.filter(i => i.id !== id);
+        toast("warn","تم الحذف","تم حذف الصنف.");
+        persistAndRender();
+        }
+        });
+
+        /* items search */
+        document.getElementById("itemsSearch").addEventListener("input", (e) => {
+        renderItems(e.target.value || "");
+        });
+
+        /* =========================================================
+        Transactions
+        ========================================================= */
+        const txForm = document.getElementById("txForm");
+        function updateTxInfo(){
+        const itemId = document.getElementById("txItem").value;
+        const item = findItem(itemId);
+        const type = document.getElementById("txType").value;
+        const qty = Number(document.getElementById("txQty").value || 0);
+        const info = document.getElementById("txInfo");
+        if(!item){ info.textContent = "اختر صنفاً."; return; }
+        info.textContent = `متوفر حالياً: ${item.qty} — سيتم ${type === "OUT" || type === "SCRAP" ? "نقص" : "زيادة"} ${qty} عند التسجيل.`;
+        }
+        document.getElementById("txItem").addEventListener("change", updateTxInfo);
+        document.getElementById("txType").addEventListener("change", updateTxInfo);
+        document.getElementById("txQty").addEventListener("input", updateTxInfo);
+
+        txForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const itemId = document.getElementById("txItem").value;
+        const type = document.getElementById("txType").value;
+        const qty = Number(document.getElementById("txQty").value || 0);
+        const ref = document.getElementById("txRef").value.trim();
+        const by = document.getElementById("txBy").value.trim();
+        const note = document.getElementById("txNote").value.trim();
+
+        if(!itemId){ toast("error","خطأ","اختر صنفاً."); return; }
+        if(qty <= 0){ toast("error","خطأ","الكمية يجب أن تكون أكبر من صفر."); return; }
+
+        const item = findItem(itemId);
+        if(!item){ toast("error","خطأ","الصنف غير موجود."); return; }
+
+        if(type === "OUT" || type === "SCRAP"){
+        if(qty > Number(item.qty)){
+        toast("error","كمية غير كافية","لا يكفي من المخزون لإتمام هذه العملية.");
+        return;
+        }
+        item.qty = Number(item.qty) - qty;
+        }else if(type === "IN" || type === "ADJ"){
+        item.qty = Number(item.qty) + qty;
+        }
+
+        const tx = {
+        id: `T${state.meta.txSeq++}`,
+        date: nowISO(),
+        itemId,
+        itemName: item.name,
+        code: item.code,
+        type,
+        qty,
+        ref: ref || null,
+        by: by || null,
+        note: note || null
+        };
+        state.transactions.push(tx);
+        toast("success","تم تسجيل الحركة", `${type} — ${qty} على ${item.name}`);
+        txForm.reset();
+        document.getElementById("txInfo").textContent = "—";
+        persistAndRender();
+        });
+
+        /* report filters */
+        document.getElementById("repSearch").addEventListener("input", () => persistAndRender());
+        document.getElementById("repType").addEventListener("change", () => persistAndRender());
+
+        /* =========================================================
+        Toolbar actions (seed/export/reset)
+        ========================================================= */
+        document.getElementById("btnSeed").addEventListener("click", () => {
+        if(!confirm("ستحذف هذه العملية أي بيانات مؤقتة وتضيف بيانات تجريبية. متابعة؟")) return;
+        state = {
+        meta: { seq: 5, txSeq: 6 },
+        items: [
+        { id: "I1", code: "SKU-2026-0001", name: "كابل USB", qty: 12, reorder: 5, desc: "طول 1 متر" },
+        { id: "I2", code: "SKU-2026-0002", name: "محول شاحن", qty: 4, reorder: 3, desc: "شاحن 5V" },
+        { id: "I3", code: "SKU-2026-0003", name: "بطارية ليثيوم", qty: 20, reorder: 10, desc: "2300mAh" },
+        { id: "I4", code: "SKU-2026-0004", name: "فيوز 2A", qty: 1, reorder: 5, desc: "قابل للاستبدال" }
+        ],
+        transactions: [
+        { id: "T1", date: nowISO(), itemId: "I1", itemName: "كابل USB", code: "SKU-2026-0001", type: "IN", qty: 10, ref: "PO-100", by: "مورد", note: "وارد جديد" },
+        { id: "T2", date: nowISO(), itemId: "I1", itemName: "كابل USB", code: "SKU-2026-0001", type: "OUT", qty: 2, ref: "INV-1", by: "علي", note: "" },
+        { id: "T3", date: nowISO(), itemId: "I2", itemName: "محول شاحن", code: "SKU-2026-0002", type: "IN", qty: 4, ref: "PO-101", by: "مورد", note: "" },
+        { id: "T4", date: nowISO(), itemId: "I3", itemName: "بطارية ليثيوم", code: "SKU-2026-0003", type: "IN", qty: 20, ref: "PO-102", by: "مورد", note: "" },
+        { id: "T5", date: nowISO(), itemId: "I4", itemName: "فيوز 2A", code: "SKU-2026-0004", type: "IN", qty: 1, ref: "PO-103", by: "مورد", note: "" }
+        ]
+        };
+        saveState();
+        toast("success","جاهز","تم إضافة بيانات تجريبية.");
+        persistAndRender();
+        });
+
+        document.getElementById("btnExport").addEventListener("click", () => {
+        const data = JSON.stringify(state, null, 2);
+        const blob = new Blob([data], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `warehouse_export_${new Date().toISOString().slice(0,10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        toast("success","تصدير","تم تنزيل ملف JSON.");
+        });
+
+        document.getElementById("btnReset").addEventListener("click", () => {
+        if(!confirm("هل تريد مسح جميع البيانات نهائياً؟")) return;
+        state = { meta: { seq: 1, txSeq: 1 }, items: [], transactions: [] };
+        saveState();
+        toast("warn","تم المسح","تم إعادة ضبط البيانات.");
+        persistAndRender();
+        });
+
+        /* real-time clock */
+        function tickTime(){
+        document.getElementById("nowTime").textContent = new Date().toLocaleString("ar-EG");
+        }
+        setInterval(tickTime, 1000);
+        tickTime();
+
+        /* initial render */
+        persistAndRender();
+    </script>
+</body>
+</html>
+<!DOCTYPE html>
+
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="utf-8" />
+    <title></title>
+</head>
+<body>
+
+</body>
+</html>
